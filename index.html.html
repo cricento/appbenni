@@ -1,0 +1,619 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyQuiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d0d0d;--surface:#161616;--surface2:#1e1e1e;--surface3:#262626;
+  --accent:#7c6af0;--accent2:#a99df5;--accent-glow:rgba(124,106,240,0.18);
+  --text:#f0eefc;--text2:#a8a4c8;--text3:#5c5a72;
+  --green:#4ade80;--green-bg:rgba(74,222,128,0.08);
+  --red:#f87171;--red-bg:rgba(248,113,113,0.08);
+  --amber:#fbbf24;--amber-bg:rgba(251,191,36,0.08);
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --radius:14px;--font:'Sora',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;min-height:100vh;overflow-x:hidden}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+
+/* HEADER */
+.header{padding:20px 20px 0;display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.header-title{font-size:17px;font-weight:600;color:var(--text)}
+.header-sub{font-size:12px;color:var(--text3);margin-top:1px}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;gap:16px;padding:20px;flex:1}
+.screen.active{display:flex}
+
+/* UPLOAD ZONE */
+.upload-zone{border:1.5px dashed var(--border2);border-radius:var(--radius);padding:36px 20px;text-align:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:var(--accent-glow)}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{font-size:40px;margin-bottom:12px;color:var(--accent2)}
+.upload-label{font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px}
+.upload-sub{font-size:12px;color:var(--text3)}
+.file-pill{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:10px 14px}
+.file-icon{font-size:22px;color:var(--accent2)}
+.file-name{font-size:13px;font-weight:500;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-remove{color:var(--text3);cursor:pointer;padding:4px;font-size:14px;flex-shrink:0}
+.file-remove:hover{color:var(--red)}
+
+/* SETTINGS */
+.settings-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:14px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.setting-label{font-size:13px;color:var(--text2)}
+.setting-val{font-size:13px;font-weight:500;color:var(--accent2);font-family:var(--mono);min-width:28px;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:var(--surface3);outline:none;flex:1}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 0 0 3px var(--accent-glow)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid var(--border2);color:var(--text2);cursor:pointer;transition:all .15s}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* BTN */
+.btn{width:100%;padding:15px;border:none;border-radius:12px;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#6a59e0;transform:translateY(-1px)}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary:disabled{background:var(--surface3);color:var(--text3);cursor:not-allowed;transform:none}
+.btn-secondary{background:var(--surface2);color:var(--text2);border:1px solid var(--border2)}
+.btn-secondary:hover{background:var(--surface3)}
+
+/* LOADING */
+.loading-screen{display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;flex:1;padding:40px}
+.loading-screen.active{display:flex}
+.spinner{width:48px;height:48px;border:3px solid var(--surface3);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:14px;color:var(--text2);text-align:center}
+.loading-dots span{animation:blink 1.2s infinite;opacity:0}
+.loading-dots span:nth-child(2){animation-delay:.2s}
+.loading-dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:0}40%{opacity:1}}
+
+/* QUIZ */
+.progress-bar-wrap{height:4px;background:var(--surface3);border-radius:2px;overflow:hidden}
+.progress-bar-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s ease}
+.question-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);font-family:var(--mono)}
+.question-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.question-tag{font-size:11px;font-weight:600;color:var(--accent2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.question-text{font-size:15px;font-weight:500;color:var(--text);line-height:1.55}
+.answer-area{display:flex;flex-direction:column;gap:10px}
+.answer-input{width:100%;padding:13px 14px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:14px;resize:none;outline:none;transition:border .2s;line-height:1.5}
+.answer-input:focus{border-color:var(--accent)}
+.answer-input::placeholder{color:var(--text3)}
+.mcq-options{display:flex;flex-direction:column;gap:8px}
+.mcq-opt{padding:12px 14px;border-radius:10px;background:var(--surface2);border:1.5px solid var(--border2);color:var(--text2);font-size:14px;cursor:pointer;transition:all .15s;text-align:left}
+.mcq-opt:hover{border-color:var(--accent);color:var(--text)}
+.mcq-opt.selected{border-color:var(--accent);background:var(--accent-glow);color:var(--text)}
+.mcq-opt.correct{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.mcq-opt.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+
+/* FEEDBACK */
+.feedback-card{border-radius:12px;padding:14px;font-size:13px;line-height:1.6}
+.feedback-card.correct{background:var(--green-bg);border:1px solid rgba(74,222,128,0.2);color:var(--green)}
+.feedback-card.wrong{background:var(--red-bg);border:1px solid rgba(248,113,113,0.2);color:var(--red)}
+.feedback-card.loading{background:var(--surface2);border:1px solid var(--border);color:var(--text2)}
+.feedback-icon{font-size:16px;margin-bottom:4px}
+
+/* RESULTS */
+.score-ring{margin:0 auto;width:120px;height:120px}
+.score-ring svg{width:100%;height:100%}
+.score-ring text{font-family:var(--font);font-size:26px;font-weight:600;fill:var(--text)}
+.score-ring text.pct{font-size:12px;font-weight:400;fill:var(--text3)}
+.result-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.stat-num{font-size:20px;font-weight:600;font-family:var(--mono)}
+.stat-lbl{font-size:11px;color:var(--text3);margin-top:2px}
+.stat-box.g .stat-num{color:var(--green)}
+.stat-box.r .stat-num{color:var(--red)}
+.stat-box.a .stat-num{color:var(--amber)}
+.section-title{font-size:12px;font-weight:600;color:var(--text3);letter-spacing:.06em;text-transform:uppercase}
+.history-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px;display:flex;gap:10px;align-items:flex-start}
+.hi-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.hi-dot.g{background:var(--green)}
+.hi-dot.r{background:var(--red)}
+.hi-q{font-size:13px;color:var(--text2);line-height:1.45}
+.hi-a{font-size:12px;color:var(--text3);margin-top:3px}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--surface3);color:var(--text2);font-size:13px;padding:10px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:999;white-space:nowrap}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">📖</div>
+    <div>
+      <div class="header-title">StudyQuiz</div>
+      <div class="header-sub">Carica, studia, ripeti</div>
+    </div>
+  </div>
+
+  <!-- SCREEN 1: UPLOAD -->
+  <div class="screen active" id="s-upload">
+    <div class="upload-zone" id="dropzone">
+      <input type="file" id="fileInput" accept=".pdf,.docx,.txt">
+      <div class="upload-icon">📄</div>
+      <div class="upload-label">Carica i tuoi appunti</div>
+      <div class="upload-sub">PDF, DOCX o TXT · tocca per scegliere</div>
+    </div>
+    <div class="file-pill" id="filePill" style="display:none">
+      <span class="file-icon" id="fileIcon">📄</span>
+      <span class="file-name" id="fileName">—</span>
+      <span class="file-remove" id="fileRemove"><i class="fa-solid fa-xmark"></i></span>
+    </div>
+
+    <div class="settings-card" id="settingsCard" style="display:none">
+      <div class="setting-row">
+        <span class="setting-label">Numero di domande</span>
+        <input type="range" id="numQ" min="3" max="15" value="7">
+        <span class="setting-val" id="numQVal">7</span>
+      </div>
+      <div>
+        <span class="setting-label" style="display:block;margin-bottom:8px">Tipo di domande</span>
+        <div class="chips">
+          <div class="chip on" data-type="aperta">Aperte</div>
+          <div class="chip on" data-type="scelta">Scelta multipla</div>
+          <div class="chip on" data-type="vero">Vero/Falso</div>
+        </div>
+      </div>
+      <div>
+        <span class="setting-label" style="display:block;margin-bottom:8px">Difficoltà</span>
+        <div class="chips">
+          <div class="chip on" data-diff="facile">Facile</div>
+          <div class="chip" data-diff="medio">Medio</div>
+          <div class="chip" data-diff="difficile">Difficile</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="startBtn" disabled>
+      <i class="fa-solid fa-bolt"></i> Genera domande
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-screen" id="s-loading">
+    <div class="spinner"></div>
+    <div class="loading-text">
+      Sto analizzando i tuoi appunti<br>
+      <span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: QUIZ -->
+  <div class="screen" id="s-quiz">
+    <div class="question-meta">
+      <span id="qCounter">Domanda 1 / 7</span>
+      <span id="qType">—</span>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+
+    <div class="question-card">
+      <div class="question-tag" id="qTag">Definizione</div>
+      <div class="question-text" id="qText">—</div>
+    </div>
+
+    <div class="answer-area" id="answerArea"></div>
+    <div class="feedback-card" id="feedbackCard" style="display:none"></div>
+
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-secondary" id="skipBtn" style="flex:1">Salta</button>
+      <button class="btn btn-primary" id="submitBtn" style="flex:2"><i class="fa-solid fa-paper-plane"></i> Rispondi</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: RESULTS -->
+  <div class="screen" id="s-results">
+    <div style="text-align:center;padding-top:8px">
+      <div style="font-size:13px;color:var(--text3);margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Risultato</div>
+      <svg class="score-ring" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="52" fill="none" stroke="var(--surface3)" stroke-width="8"/>
+        <circle id="scoreArc" cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="8"
+          stroke-dasharray="326.7" stroke-dashoffset="326.7" stroke-linecap="round"
+          transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s ease"/>
+        <text x="60" y="55" text-anchor="middle" dominant-baseline="middle" id="scorePctTxt" style="font-family:'Sora',sans-serif;font-size:24px;font-weight:600;fill:var(--text)">0%</text>
+        <text x="60" y="73" text-anchor="middle" dominant-baseline="middle" style="font-family:'Sora',sans-serif;font-size:11px;fill:var(--text3)">punteggio</text>
+      </svg>
+    </div>
+    <div class="result-stats">
+      <div class="stat-box g"><div class="stat-num" id="rCorrect">0</div><div class="stat-lbl">corrette</div></div>
+      <div class="stat-box r"><div class="stat-num" id="rWrong">0</div><div class="stat-lbl">errate</div></div>
+      <div class="stat-box a"><div class="stat-num" id="rSkip">0</div><div class="stat-lbl">saltate</div></div>
+    </div>
+
+    <div class="section-title">Riepilogo domande</div>
+    <div id="historyList" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-secondary" id="reuploadBtn" style="flex:1"><i class="fa-solid fa-arrow-left"></i> Nuovo file</button>
+      <button class="btn btn-primary" id="retryBtn" style="flex:2"><i class="fa-solid fa-rotate-right"></i> Riprova</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+// STATE
+let state = {
+  file: null, fileText: '', questions: [], current: 0,
+  answers: [], scores: [], skipped: [],
+  settings: { numQ: 7, types: ['aperta','scelta','vero'], difficulty: 'facile' }
+};
+
+// TOAST
+function toast(msg, dur=2500){
+  const t = $('toast'); t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), dur);
+}
+
+// SCREEN NAV
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $('s-loading').classList.remove('active');
+  const el = $(id);
+  if(el) el.classList.add('active');
+}
+function showLoading(){ show('___'); $('s-loading').classList.add('active'); }
+
+// FILE INPUT
+const dropzone = $('dropzone');
+const fileInput = $('fileInput');
+dropzone.addEventListener('dragover', e=>{e.preventDefault();dropzone.classList.add('drag')});
+dropzone.addEventListener('dragleave', ()=>dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', e=>{e.preventDefault();dropzone.classList.remove('drag');const f=e.dataTransfer.files[0];if(f)handleFile(f)});
+fileInput.addEventListener('change', ()=>{ if(fileInput.files[0]) handleFile(fileInput.files[0]) });
+$('fileRemove').addEventListener('click', ()=>{ state.file=null;state.fileText=''; $('filePill').style.display='none'; $('settingsCard').style.display='none'; dropzone.style.display=''; $('startBtn').disabled=true; fileInput.value=''; });
+
+async function handleFile(f){
+  const ext = f.name.split('.').pop().toLowerCase();
+  if(!['pdf','docx','txt'].includes(ext)){ toast('Formato non supportato (PDF, DOCX, TXT)'); return; }
+  state.file = f;
+  const icon = ext === 'pdf' ? '📕' : ext === 'docx' ? '📘' : '📄';
+  $('fileIcon').textContent = icon;
+  $('fileName').textContent = f.name;
+  $('filePill').style.display='flex';
+  $('settingsCard').style.display='flex';
+  dropzone.style.display='none';
+  $('startBtn').disabled = false;
+
+  // Extract text
+  try {
+    if(ext === 'txt'){
+      state.fileText = await f.text();
+    } else if(ext === 'docx'){
+      const ab = await f.arrayBuffer();
+      const res = await mammoth.extractRawText({arrayBuffer: ab});
+      state.fileText = res.value;
+    } else if(ext === 'pdf'){
+      // For PDF: read as base64 for the API
+      state.fileText = '__PDF_BASE64__';
+      state.pdfBase64 = await fileToBase64(f);
+    }
+  } catch(e){ toast('Errore lettura file'); console.error(e); }
+}
+
+function fileToBase64(f){
+  return new Promise((res,rej)=>{
+    const r = new FileReader();
+    r.onload=()=>res(r.result.split(',')[1]);
+    r.onerror=rej;
+    r.readAsDataURL(f);
+  });
+}
+
+// SETTINGS
+$('numQ').addEventListener('input', function(){ $('numQVal').textContent = this.value; state.settings.numQ = +this.value; });
+
+document.querySelectorAll('.chip[data-type]').forEach(c=>{
+  c.addEventListener('click',()=>{
+    c.classList.toggle('on');
+    state.settings.types = [...document.querySelectorAll('.chip[data-type].on')].map(x=>x.dataset.type);
+    if(!state.settings.types.length){ c.classList.add('on'); state.settings.types=[c.dataset.type]; }
+  });
+});
+
+document.querySelectorAll('.chip[data-diff]').forEach(c=>{
+  c.addEventListener('click',()=>{
+    document.querySelectorAll('.chip[data-diff]').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on');
+    state.settings.difficulty = c.dataset.diff;
+  });
+});
+
+// START
+$('startBtn').addEventListener('click', async ()=>{
+  if(!state.file) return;
+  showLoading();
+  try {
+    const qs = await generateQuestions();
+    state.questions = qs;
+    state.current = 0;
+    state.answers = new Array(qs.length).fill(null);
+    state.scores = new Array(qs.length).fill(null);
+    state.skipped = new Array(qs.length).fill(false);
+    renderQuestion();
+    show('s-quiz');
+  } catch(e){
+    show('s-upload');
+    toast('Errore generazione domande. Riprova.');
+    console.error(e);
+  }
+});
+
+async function generateQuestions(){
+  const types = state.settings.types.length ? state.settings.types.join(', ') : 'aperta, scelta multipla, vero/falso';
+  const diff = state.settings.difficulty;
+  const num = state.settings.numQ;
+
+  const systemPrompt = `Sei un assistente per lo studio universitario. Data una serie di appunti, generi domande di ripasso precise e utili. Rispondi SOLO con un JSON valido senza markdown, senza backtick, senza spiegazioni. L'array si chiama "questions".`;
+
+  const userPrompt = `Genera esattamente ${num} domande di ripasso in italiano dagli appunti forniti.
+Tipi di domanda da includere (mescola): ${types}.
+Difficoltà: ${diff}.
+
+Per ogni domanda restituisci un oggetto con:
+- "type": "aperta" | "scelta" | "vero"
+- "tag": categoria breve (es. "Definizione", "Concetto chiave", "Applicazione", "Analisi")
+- "question": testo della domanda
+- "options": array di 4 opzioni SOLO se type=="scelta", altrimenti []
+- "correct": la risposta corretta (stringa)
+- "explanation": spiegazione breve della risposta (2-3 frasi)
+
+Restituisci solo: {"questions": [...]}`;
+
+  let messages;
+  if(state.fileText === '__PDF_BASE64__'){
+    messages = [{
+      role:'user',
+      content:[
+        { type:'document', source:{ type:'base64', media_type:'application/pdf', data: state.pdfBase64 }},
+        { type:'text', text: userPrompt }
+      ]
+    }];
+  } else {
+    const truncated = state.fileText.slice(0, 18000);
+    messages = [{
+      role:'user',
+      content: `APPUNTI:\n\n${truncated}\n\n---\n\n${userPrompt}`
+    }];
+  }
+
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:4000,
+      system: systemPrompt,
+      messages
+    })
+  });
+  const data = await resp.json();
+  if(data.error) throw new Error(data.error.message);
+  const raw = data.content.find(b=>b.type==='text')?.text || '{}';
+  const clean = raw.replace(/```json|```/g,'').trim();
+  const parsed = JSON.parse(clean);
+  return parsed.questions || [];
+}
+
+// QUIZ RENDERING
+function renderQuestion(){
+  const q = state.questions[state.current];
+  const total = state.questions.length;
+  const pct = (state.current/total)*100;
+  $('progressBar').style.width = pct+'%';
+  $('qCounter').textContent = `Domanda ${state.current+1} / ${total}`;
+  $('qType').textContent = q.type === 'aperta' ? '✍️ Aperta' : q.type === 'scelta' ? '🔘 Scelta multipla' : '⚖️ Vero / Falso';
+  $('qTag').textContent = q.tag || '—';
+  $('qText').textContent = q.question;
+  $('feedbackCard').style.display='none';
+  $('submitBtn').disabled = false;
+  $('submitBtn').innerHTML = '<i class="fa-solid fa-paper-plane"></i> Rispondi';
+  $('skipBtn').textContent = 'Salta';
+
+  const aa = $('answerArea');
+  aa.innerHTML = '';
+
+  if(q.type === 'aperta'){
+    const ta = document.createElement('textarea');
+    ta.className='answer-input'; ta.rows=4; ta.placeholder='Scrivi la tua risposta...';
+    ta.id='openAnswer'; aa.appendChild(ta);
+  } else if(q.type === 'scelta'){
+    const wrap = document.createElement('div'); wrap.className='mcq-options';
+    (q.options||[]).forEach((opt,i)=>{
+      const b=document.createElement('button'); b.className='mcq-opt';
+      b.textContent=opt; b.dataset.val=opt;
+      b.addEventListener('click',()=>{
+        wrap.querySelectorAll('.mcq-opt').forEach(x=>x.classList.remove('selected'));
+        b.classList.add('selected');
+      });
+      wrap.appendChild(b);
+    });
+    aa.appendChild(wrap);
+  } else { // vero/falso
+    const wrap=document.createElement('div'); wrap.className='mcq-options';
+    ['Vero','Falso'].forEach(opt=>{
+      const b=document.createElement('button'); b.className='mcq-opt';
+      b.textContent=opt; b.dataset.val=opt;
+      b.addEventListener('click',()=>{
+        wrap.querySelectorAll('.mcq-opt').forEach(x=>x.classList.remove('selected'));
+        b.classList.add('selected');
+      });
+      wrap.appendChild(b);
+    });
+    aa.appendChild(wrap);
+  }
+}
+
+// SUBMIT
+$('submitBtn').addEventListener('click', async ()=>{
+  const q = state.questions[state.current];
+  let userAnswer = '';
+
+  if(q.type==='aperta'){
+    userAnswer = ($('openAnswer')?.value||'').trim();
+    if(!userAnswer){ toast('Scrivi qualcosa!'); return; }
+  } else {
+    const sel = $('answerArea').querySelector('.mcq-opt.selected');
+    if(!sel){ toast('Scegli una risposta'); return; }
+    userAnswer = sel.dataset.val;
+  }
+
+  state.answers[state.current] = userAnswer;
+  $('submitBtn').disabled=true;
+  $('skipBtn').textContent='Avanti →';
+
+  // For MCQ/TF: immediate check
+  if(q.type !== 'aperta'){
+    const isCorrect = userAnswer.toLowerCase().trim() === (q.correct||'').toLowerCase().trim();
+    state.scores[state.current] = isCorrect ? 1 : 0;
+    // Color options
+    $('answerArea').querySelectorAll('.mcq-opt').forEach(b=>{
+      const v = b.dataset.val.toLowerCase().trim();
+      const correct = (q.correct||'').toLowerCase().trim();
+      if(v===correct) b.classList.add('correct');
+      else if(b.classList.contains('selected')&&!isCorrect) b.classList.add('wrong');
+    });
+    showFeedback(isCorrect ? 1 : 0, q.explanation, userAnswer, q.correct);
+  } else {
+    // AI evaluation for open answers
+    showFeedback('loading', '', userAnswer, q.correct);
+    try {
+      const score = await evaluateAnswer(q.question, userAnswer, q.correct);
+      state.scores[state.current] = score;
+      showFeedback(score, q.explanation, userAnswer, q.correct);
+    } catch(e){
+      state.scores[state.current] = 0;
+      showFeedback(0, q.explanation, userAnswer, q.correct);
+    }
+  }
+});
+
+async function evaluateAnswer(question, answer, correct){
+  const resp = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:100,
+      system:'Sei un valutatore. Rispondi SOLO con un numero: 1 se la risposta è corretta o parzialmente corretta, 0 se sbagliata o troppo vaga. Nient altro.',
+      messages:[{role:'user',content:`Domanda: ${question}\nRisposta corretta: ${correct}\nRisposta studente: ${answer}`}]
+    })
+  });
+  const d = await resp.json();
+  const t = d.content?.[0]?.text?.trim()||'0';
+  return parseInt(t,10)===1 ? 1 : 0;
+}
+
+function showFeedback(score, explanation, userAnswer, correct){
+  const fc=$('feedbackCard');
+  fc.style.display='block';
+  if(score==='loading'){
+    fc.className='feedback-card loading';
+    fc.innerHTML='<div class="loading-dots"><span>.</span><span>.</span><span>.</span></div> Sto valutando...';
+    return;
+  }
+  if(score===1){
+    fc.className='feedback-card correct';
+    fc.innerHTML=`<div class="feedback-icon">✅ Esatto!</div>${explanation||''}`;
+  } else {
+    fc.className='feedback-card wrong';
+    fc.innerHTML=`<div class="feedback-icon">❌ Non esatto</div><strong>Risposta corretta:</strong> ${correct}<br><br>${explanation||''}`;
+  }
+}
+
+// SKIP / NEXT
+$('skipBtn').addEventListener('click', ()=>{
+  const lbl = $('skipBtn').textContent;
+  if(lbl === 'Salta'){
+    state.skipped[state.current]=true;
+    state.scores[state.current]=0;
+    state.answers[state.current]='(saltata)';
+    nextQuestion();
+  } else {
+    nextQuestion();
+  }
+});
+
+function nextQuestion(){
+  if(state.current < state.questions.length-1){
+    state.current++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+// RESULTS
+function showResults(){
+  show('s-results');
+  const correct = state.scores.filter(s=>s===1).length;
+  const wrong = state.scores.filter(s=>s===0&&!state.skipped[state.scores.indexOf(s)]).length;
+  const skipped = state.skipped.filter(Boolean).length;
+  const total = state.questions.length;
+  const pct = Math.round((correct/total)*100);
+
+  $('rCorrect').textContent=correct;
+  $('rWrong').textContent=wrong;
+  $('rSkip').textContent=skipped;
+  $('scorePctTxt').textContent=pct+'%';
+
+  // Arc animation
+  const circ = 326.7;
+  setTimeout(()=>{
+    $('scoreArc').style.strokeDashoffset = circ - (circ*(pct/100));
+    const col = pct>=70?'var(--green)':pct>=40?'var(--amber)':'var(--red)';
+    $('scoreArc').style.stroke=col;
+  },100);
+
+  // History
+  const hl=$('historyList'); hl.innerHTML='';
+  state.questions.forEach((q,i)=>{
+    const ok=state.scores[i]===1;
+    const skip=state.skipped[i];
+    const d=document.createElement('div'); d.className='history-item';
+    d.innerHTML=`<div class="hi-dot ${skip?'a':ok?'g':'r'}"></div>
+      <div><div class="hi-q">${q.question}</div>
+      <div class="hi-a">${skip?'Saltata':ok?'✓ Corretta':'✗ '+state.answers[i]}</div></div>`;
+    hl.appendChild(d);
+  });
+}
+
+// RETRY / REUPLOAD
+$('retryBtn').addEventListener('click', async ()=>{
+  showLoading();
+  try {
+    const qs = await generateQuestions();
+    state.questions=qs; state.current=0;
+    state.answers=new Array(qs.length).fill(null);
+    state.scores=new Array(qs.length).fill(null);
+    state.skipped=new Array(qs.length).fill(false);
+    renderQuestion(); show('s-quiz');
+  } catch(e){ show('s-results'); toast('Errore. Riprova.'); }
+});
+
+$('reuploadBtn').addEventListener('click', ()=>{
+  state.file=null; state.fileText=''; state.pdfBase64=null;
+  $('filePill').style.display='none';
+  $('settingsCard').style.display='none';
+  dropzone.style.display='';
+  $('startBtn').disabled=true;
+  fileInput.value='';
+  show('s-upload');
+});
+</script>
+</body>
+</html>
